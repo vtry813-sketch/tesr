@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔍 Test Serveur MEGALODON</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+
+        .server-info {
+            background: #f5f5f5;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .label {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .value {
+            color: #333;
+            font-family: monospace;
+        }
+
+        .value.online {
+            color: #4CAF50;
+            font-weight: bold;
+        }
+
+        .value.offline {
+            color: #f44336;
+            font-weight: bold;
+        }
+
+        .test-section {
+            background: #fff;
+            border: 2px solid #f0f0f0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .test-section h3 {
+            color: #444;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            min-width: 200px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .result {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            word-break: break-all;
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #e0e0e0;
+        }
+
+        .result.success {
+            background: #e8f5e8;
+            border-color: #4CAF50;
+        }
+
+        .result.error {
+            background: #ffebee;
+            border-color: #f44336;
+        }
+
+        .result-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #555;
+        }
+
+        .ping-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .ping-success {
+            background-color: #4CAF50;
+            box-shadow: 0 0 10px #4CAF50;
+            animation: pulse 2s infinite;
+        }
+
+        .ping-error {
+            background-color: #f44336;
+        }
+
+        .ping-warning {
+            background-color: #ff9800;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(76, 175, 80, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0); }
+        }
+
+        .status-bar {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .quick-tests {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .quick-test-btn {
+            background: #f0f0f0;
+            color: #333;
+            border: 1px solid #ddd;
+            padding: 10px;
+            font-size: 14px;
+        }
+
+        .quick-test-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #888;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>
+            <span>🦈 MEGALODON TG</span>
+            <span class="ping-indicator" id="globalIndicator"></span>
+        </h1>
+        <div class="subtitle">Outil de test pour vérifier si ton serveur Katabump est accessible</div>
+
+        <div class="server-info">
+            <div class="info-row">
+                <span class="label">🌐 Serveur :</span>
+                <span class="value" id="serverUrl">51.75.118.151:20053</span>
+            </div>
+            <div class="info-row">
+                <span class="label">📊 Statut :</span>
+                <span class="value" id="serverStatus">Test en cours...</span>
+            </div>
+            <div class="info-row">
+                <span class="label">⏱️ Dernier test :</span>
+                <span class="value" id="lastTest">-</span>
+            </div>
+            <div class="info-row">
+                <span class="label">🔍 Port :</span>
+                <span class="value" id="portStatus">Vérification...</span>
+            </div>
+        </div>
+
+        <div class="status-bar" id="statusBar">
+            <span id="statusMessage">Prêt à tester</span>
+        </div>
+
+        <div class="quick-tests">
+            <button class="quick-test-btn" onclick="testEndpoint('/')">
+                🏠 Test racine
+            </button>
+            <button class="quick-test-btn" onclick="testEndpoint('/sessions')">
+                📋 Liste sessions
+            </button>
+            <button class="quick-test-btn" onclick="testPairWithExample()">
+                📱 Test /pair (exemple)
+            </button>
+            <button class="quick-test-btn" onclick="checkPorts()">
+                🔌 Scan ports
+            </button>
+        </div>
+
+        <div class="test-section">
+            <h3>📱 Tester la génération de code WhatsApp</h3>
+            <div class="input-group">
+                <input type="text" id="phoneNumber" placeholder="Numéro (ex: 50912345678)" value="50912345678">
+                <button onclick="testPair()" id="pairBtn">Générer le code</button>
+            </div>
+            <div id="pairResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🌐 Tester un endpoint personnalisé</h3>
+            <div class="input-group">
+                <input type="text" id="customEndpoint" placeholder="Endpoint (ex: /status, /health)" value="/">
+                <button onclick="testCustomEndpoint()" id="customBtn">Tester</button>
+            </div>
+            <div id="customResult" class="result"></div>
+        </div>
+
+        <div class="footer">
+            <p>Outil de diagnostic pour serveur Katabump • MEGALODON TG</p>
+            <p id="timestamp"></p>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const BASE_URL = 'http://51.75.118.151:20053';
+        let testInProgress = false;
+
+        // Mise à jour de l'horloge
+        function updateTimestamp() {
+            document.getElementById('timestamp').textContent = new Date().toLocaleString('fr-FR');
+        }
+        setInterval(updateTimestamp, 1000);
+        updateTimestamp();
+
+        // Fonction principale pour tester le serveur
+        async function testServer() {
+            const indicator = document.getElementById('globalIndicator');
+            const statusEl = document.getElementById('serverStatus');
+            const portStatus = document.getElementById('portStatus');
+            const statusBar = document.getElementById('statusBar');
+            const statusMessage = document.getElementById('statusMessage');
+
+            indicator.className = 'ping-indicator ping-warning';
+            statusEl.textContent = 'Test en cours...';
+            statusMessage.innerHTML = '<span class="loading-spinner"></span> Connexion au serveur...';
+
+            try {
+                // Test 1: Vérifier si le serveur répond
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 5000);
+
+                const response = await fetch(BASE_URL, {
+                    method: 'GET',
+                    mode: 'no-cors', // Pour les tests CORS
+                    signal: controller.signal
+                }).catch(e => {
+                    // En mode no-cors, on ne peut pas lire la réponse
+                    return { ok: false, status: 0, type: 'opaque' };
+                });
+
+                clearTimeout(timeoutId);
+
+                // Test 2: Vérifier si le port est ouvert avec une autre méthode
+                const portCheck = await checkPortWithImage();
+
+                if (portCheck) {
+                    indicator.className = 'ping-indicator ping-success';
+                    statusEl.innerHTML = '<span class="value online">🟢 EN LIGNE</span>';
+                    portStatus.innerHTML = '<span class="value online">✅ Port 20053 ouvert</span>';
+                    statusBar.style.background = '#e8f5e8';
+                    statusMessage.innerHTML = '✅ Serveur accessible !';
+                } else {
+                    indicator.className = 'ping-indicator ping-error';
+                    statusEl.innerHTML = '<span class="value offline">🔴 HORS LIGNE</span>';
+                    portStatus.innerHTML = '<span class="value offline">❌ Port 20053 fermé</span>';
+                    statusBar.style.background = '#ffebee';
+                    statusMessage.innerHTML = '❌ Serveur inaccessible - Le port n\'est pas ouvert';
+                }
+
+                document.getElementById('lastTest').textContent = new Date().toLocaleTimeString('fr-FR');
+
+            } catch (error) {
+                console.error('Erreur de test:', error);
+                indicator.className = 'ping-indicator ping-error';
+                statusEl.innerHTML = '<span class="value offline">🔴 HORS LIGNE</span>';
+                portStatus.innerHTML = '<span class="value offline">❌ Erreur de connexion</span>';
+                statusBar.style.background = '#ffebee';
+                statusMessage.innerHTML = `❌ Erreur: ${error.message}`;
+            }
+        }
+
+        // Vérifier le port avec une image (contournement CORS)
+        function checkPortWithImage() {
+            return new Promise((resolve) => {
+                const img = new Image();
+                let timeout = setTimeout(() => {
+                    img.src = '';
+                    resolve(false);
+                }, 3000);
+
+                img.onload = () => {
+                    clearTimeout(timeout);
+                    resolve(true);
+                };
+                
+                img.onerror = () => {
+                    clearTimeout(timeout);
+                    // Une erreur peut signifier que le serveur répond mais pas d'image
+                    // On considère que le port est ouvert
+                    resolve(true);
+                };
+
+                img.src = BASE_URL + '/favicon.ico?' + Date.now();
+            });
+        }
+
+        // Tester un endpoint spécifique
+        async function testEndpoint(endpoint) {
+            if (testInProgress) return;
+            
+            testInProgress = true;
+            const resultDiv = document.getElementById('customResult');
+            const btn = document.getElementById('customBtn');
+            
+            resultDiv.className = 'result';
+            resultDiv.innerHTML = '<span class="loading-spinner"></span> Test en cours...';
+            btn.disabled = true;
+
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 8000);
+
+                const response = await fetch(BASE_URL + endpoint, {
+                    signal: controller.signal,
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+
+                clearTimeout(timeoutId);
+
+                if (response.ok) {
+                    const data = await response.json().catch(() => ({ text: await response.text() }));
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        <div class="result-title">✅ Succès (${response.status})</div>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = `
+                        <div class="result-title">❌ Erreur ${response.status}</div>
+                        <pre>${response.statusText}</pre>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `
+                    <div class="result-title">❌ Erreur de connexion</div>
+                    <pre>${error.message}</pre>
+                `;
+            } finally {
+                testInProgress = false;
+                btn.disabled = false;
+            }
+        }
+
+        // Tester la génération de code
+        async function testPair() {
+            const phone = document.getElementById('phoneNumber').value.trim();
+            if (!phone) {
+                alert('Veuillez entrer un numéro');
+                return;
+            }
+
+            const resultDiv = document.getElementById('pairResult');
+            const btn = document.getElementById('pairBtn');
+            
+            resultDiv.className = 'result';
+            resultDiv.innerHTML = '<span class="loading-spinner"></span> Génération du code...';
+            btn.disabled = true;
+
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+                const response = await fetch(`${BASE_URL}/pair/${phone}`, {
+                    signal: controller.signal
+                });
+
+                clearTimeout(timeoutId);
+
+                if (response.ok) {
+                    const data = await response.json();
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        <div class="result-title">✅ Code généré avec succès !</div>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                        <div style="margin-top: 15px; padding: 10px; background: #4CAF50; color: white; border-radius: 5px; text-align: center; font-size: 24px; font-weight: bold;">
+                            🔑 ${data.code || 'Code non trouvé'}
+                        </div>
+                    `;
+                } else {
+                    const text = await response.text();
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = `
+                        <div class="result-title">❌ Erreur ${response.status}</div>
+                        <pre>${text}</pre>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `
+                    <div class="result-title">❌ Erreur de connexion</div>
+                    <pre>${error.message}</pre>
+                `;
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        // Test avec numéro exemple
+        function testPairWithExample() {
+            document.getElementById('phoneNumber').value = '50912345678';
+            testPair();
+        }
+
+        // Tester endpoint personnalisé
+        function testCustomEndpoint() {
+            const endpoint = document.getElementById('customEndpoint').value.trim() || '/';
+            testEndpoint(endpoint);
+        }
+
+        // Scanner les ports courants
+        async function checkPorts() {
+            const ports = [20053, 3000, 8080, 25565, 5000, 8000];
+            const results = [];
+            
+            const resultDiv = document.getElementById('customResult');
+            resultDiv.className = 'result';
+            resultDiv.innerHTML = '<span class="loading-spinner"></span> Scan des ports en cours...';
+
+            for (const port of ports) {
+                try {
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 2000);
+                    
+                    const response = await fetch(`http://51.75.118.151:${port}`, {
+                        mode: 'no-cors',
+                        signal: controller.signal
+                    }).catch(() => ({ ok: false }));
+                    
+                    clearTimeout(timeoutId);
+                    
+                    results.push(`Port ${port}: ${response.ok ? '✅ Ouvert' : '❌ Fermé'}`);
+                } catch {
+                    results.push(`Port ${port}: ❌ Fermé`);
+                }
+            }
+
+            resultDiv.className = 'result';
+            resultDiv.innerHTML = `
+                <div class="result-title">🔍 Résultats du scan</div>
+                <pre>${results.join('\n')}</pre>
+                <div style="margin-top: 10px; color: #666;">
+                    Note: Les résultats peuvent être affectés par les politiques CORS
+                </div>
+            `;
+        }
+
+        // Lancer le test au chargement
+        window.onload = () => {
+            testServer();
+            // Rafraîchir toutes les 30 secondes
+            setInterval(testServer, 30000);
+        };
+    </script>
+</body>
+</html>
